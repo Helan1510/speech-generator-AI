@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpeakCraft AI — Speech Generator</title>
+
+<style>
+:root {
+    --bg: #080b16;
+    --card: #101526;
+    --card2: #0d1221;
+    --text: #f5f7ff;
+    --muted: #9ca7c3;
+    --purple: #8b5cf6;
+    --cyan: #06b6d4;
+    --border: rgba(255,255,255,0.09);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(circle at 10% 10%, rgba(139,92,246,.20), transparent 28%),
+        radial-gradient(circle at 90% 20%, rgba(6,182,212,.15), transparent 25%),
+        var(--bg);
+}
+
+.container {
+    width: min(1180px, 92%);
+    margin: auto;
+}
+
+/* HEADER */
+
+header {
+    padding: 25px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.logo-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--purple), var(--cyan));
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+}
+
+.badge {
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: #d9d3ff;
+    border: 1px solid rgba(139,92,246,.35);
+    background: rgba(139,92,246,.08);
+}
+
+/* HERO */
+
+.hero {
+    text-align: center;
+    padding: 30px 0 38px;
+}
+
+.hero h1 {
+    font-size: clamp(35px, 5vw, 60px);
+    line-height: 1.05;
+    margin: 15px 0;
+}
+
+.gradient {
+    background: linear-gradient(90deg, #c4b5fd, #67e8f9);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    max-width: 720px;
+    margin: auto;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+/* MAIN GRID */
+
+.grid {
+    display: grid;
+    grid-template-columns: 390px 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.card {
+    background: linear-gradient(180deg, #11172aee, #0d1221ee);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    backdrop-filter: blur(15px);
+}
+
+.card h2 {
+    margin: 0 0 18px;
+    font-size: 17px;
+}
+
+label {
+    display: block;
+    margin: 15px 0 8px;
+    color: #bdc6da;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    padding: 12px 13px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: #0a0f1d;
+    color: white;
+    font: inherit;
+    outline: none;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: rgba(139,92,246,.7);
+    box-shadow: 0 0 0 3px rgba(139,92,246,.1);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 110px;
+    line-height: 1.5;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* TONE BUTTONS */
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    cursor: pointer;
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #0b1020;
+    color: #aeb8cf;
+}
+
+.chip.active {
+    color: white;
+    border-color: rgba(139,92,246,.7);
+    background: rgba(139,92,246,.15);
+}
+
+/* GENERATE */
+
+.generate {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    background: linear-gradient(100deg, var(--purple), var(--cyan));
+    box-shadow: 0 12px 30px rgba(139,92,246,.2);
+    transition: .2s;
+}
+
+.generate:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+}
+
+.generate:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* OUTPUT */
+
+.output-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    color: #72f1c3;
+    border: 1px solid rgba(114,241,195,.2);
+    background: rgba(114,241,195,.05);
+}
+
+.placeholder {
+    min-height: 430px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    color: #77829e;
+}
+
+.placeholder-icon {
+    font-size: 52px;
+    margin-bottom: 12px;
+}
+
+.speech-title {
+    margin: 24px 0 12px;
+    font-size: 28px;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.meta span {
+    padding: 6px 9px;
+    border-radius: 9px;
+    font-size: 11px;
+    color: #aeb8cf;
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--border);
+}
+
+.speech-box {
+    min-height: 430px;
+    padding: 22px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: #0a0f1c;
+    color: #e5e9f5;
+    line-height: 1.85;
+    font-size: 15px;
+    white-space: pre-wrap;
+}
+
+.cursor {
+    display: inline-block;
+    width: 7px;
+    height: 17px;
+    margin-left: 3px;
+    background: var(--cyan);
+    animation: blink .7s infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* ACTION BUTTONS */
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 14px;
+}
+
+.secondary {
+    padding: 10px 13px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.04);
+    color: #dbe2f2;
+    cursor: pointer;
+}
+
+.secondary:hover {
+    background: rgba(255,255,255,.09);
+}
+
+.tip {
+    margin-top: 16px;
+    padding: 12px;
+    border-left: 3px solid var(--purple);
+    border-radius: 8px;
+    background: rgba(139,92,246,.06);
+    color: #9faac2;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+footer {
+    text-align: center;
+    color: #66718b;
+    font-size: 12px;
+    padding: 30px 0;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 850px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 500px) {
+    .row {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        gap: 10px;
+    }
+
+    .badge {
+        display: none;
+    }
+
+    .output-top {
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">🎙️</div>
+        SpeakCraft AI
+    </div>
+
+    <div class="badge">
+        Student Speech Studio
+    </div>
+</header>
+
+
+<section class="hero">
+
+    <div class="badge">
+        ✨ Create • Practice • Present
+    </div>
+
+    <h1>
+        Turn your ideas into a
+        <span class="gradient">great speech.</span>
+    </h1>
+
+    <p>
+        Enter your topic, describe what you want to say,
+        choose your audience and style — then generate
+        a ready-to-present speech.
+    </p>
+
+</section>
+
+
+<main class="grid">
+
+<!-- INPUT PANEL -->
+
+<section class="card">
+
+    <h2>🎯 Speech Settings</h2>
+
+    <label for="topic">
+        Speech Topic *
+    </label>
+
+    <input
+        id="topic"
+        type="text"
+        maxlength="100"
+        placeholder="e.g. Artificial Intelligence"
+    >
+
+
+    <label for="description">
+        What should the speech cover?
+    </label>
+
+    <textarea
+        id="description"
+        placeholder="e.g. Explain how AI helps students, its benefits, risks and future..."
+    ></textarea>
+
+
+    <div class="row">
+
+        <div>
+            <label for="audience">
+                Audience
+            </label>
+
+            <select id="audience">
+                <option>College Students</option>
+                <option>School Students</option>
+                <option>General Audience</option>
+                <option>Teachers / Faculty</option>
+            </select>
+        </div>
+
+
+        <div>
+            <label for="duration">
+                Duration
+            </label>
+
+            <select id="duration">
+                <option value="1">1 minute</option>
+                <option value="2" selected>2 minutes</option>
+                <option value="3">3 minutes</option>
+                <option value="5">5 minutes</option>
+            </select>
+        </div>
+
+    </div>
+
+
+    <label>
+        Tone
+    </label>
+
+    <div class="chips">
+
+        <button class="chip active" data-tone="Formal">
+            Formal
+        </button>
+
+        <button class="chip" data-tone="Inspirational">
+            Inspirational
+        </button>
+
+        <button class="chip" data-tone="Friendly">
+            Friendly
+        </button>
+
+        <button class="chip" data-tone="Powerful">
+            Powerful
+        </button>
+
+        <button class="chip" data-tone="Simple">
+            Simple
+        </button>
+
+    </div>
+
+
+    <div class="row">
+
+        <div>
+
+            <label for="language">
+                Language
+            </label>
+
+            <select id="language">
+                <option>English</option>
+                <option>Tamil</option>
+                <option>Tanglish</option>
+            </select>
+
+        </div>
+
+
+        <div>
+
+            <label for="opening">
+                Opening Style
+            </label>
+
+            <select id="opening">
+                <option>Question</option>
+                <option>Quote-style</option>
+                <option>Story</option>
+                <option>Direct</option>
+            </select>
+
+        </div>
+
+    </div>
+
+
+    <button class="generate" id="generate">
+        ✨ Generate Speech
+    </button>
+
+
+    <div class="tip">
+        💡 Tip: Add specific points in the description
+        for a more focused speech.
+    </div>
+
+</section>
+
+
+<!-- OUTPUT PANEL -->
+
+<section class="card">
+
+    <div class="output-top">
+
+        <h2>
+            📝 Your Speech
+        </h2>
+
+        <div class="status" id="status">
+            Ready
+        </div>
+
+    </div>
+
+
+    <div id="result">
+
+        <div class="placeholder">
+
+            <div>
+
+                <div class="placeholder-icon">
+                    🎤
+                </div>
+
+                <b>
+                    Your speech will appear here
+                </b>
+
+                <br>
+
+                <small>
+                    Fill in your topic and click Generate Speech.
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div
+        class="actions"
+        id="actions"
+        style="display:none"
+    >
+
+        <button class="secondary" id="copyBtn">
+            📋 Copy
+        </button>
+
+        <button class="secondary" id="downloadBtn">
+            ⬇️ Download
+        </button>
+
+        <button class="secondary" id="speakBtn">
+            🔊 Listen
+        </button>
+
+        <button class="secondary" id="stopBtn">
+            ⏹ Stop
+        </button>
+
+        <button class="secondary" id="shortBtn">
+            ✂️ Make Shorter
+        </button>
+
+        <button class="secondary" id="powerBtn">
+            🔥 Make Powerful
+        </button>
+
+    </div>
+
+</section>
+
+</main>
+
+
+<footer>
+    SpeakCraft AI • Student-friendly Speech Creation Tool
+</footer>
+
+</div>
+
+
+<script>
+
+/* ===============================
+   VARIABLES
+================================ */
+
+let selectedTone = "Formal";
+
+let currentSpeech = "";
+
+let currentTitle = "";
+
+
+/* ===============================
+   ELEMENT HELPER
+================================ */
+
+const $ = id => document.getElementById(id);
+
+
+/* ===============================
+   TONE BUTTONS
+================================ */
+
+document.querySelectorAll(".chip").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document
+            .querySelectorAll(".chip")
+            .forEach(btn => btn.classList.remove("active"));
+
+        button.classList.add("active");
+
+        selectedTone = button.dataset.tone;
+
+    });
+
+});
+
+
+/* ===============================
+   ESCAPE HTML
+================================ */
+
+function escapeHTML(text) {
+
+    return text.replace(/[&<>"']/g, char => {
+
+        const map = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return map[char];
+
+    });
+
+}
+
+
+/* ===============================
+   WORD LIMIT
+================================ */
+
+function getWordLimit(duration) {
+
+    const limits = {
+
+        1: 150,
+
+        2: 290,
+
+        3: 430,
+
+        5: 700
+
+    };
+
+    return limits[duration] || 290;
+
+}
+
+
+/* ===============================
+   SPEECH GENERATOR
+================================ */
+
+function createSpeech(
+    topic,
+    description,
+    audience,
+    duration,
+    tone,
+    language,
+    opening,
+    modifier = ""
+) {
+
+    const details =
+        description.trim() ||
+        `the importance, benefits, challenges and future of ${topic}`;
+
+
+    const openings = {
+
+        "Question":
+            `Have you ever wondered how ${topic} can shape the way we live, learn, and grow?`,
+
+        "Quote-style":
+            `There is a simple idea worth remembering: "Small ideas can create big changes." Today, that idea connects directly with ${topic}.`,
+
+        "Story":
+            `Imagine a student standing at the beginning of a new challenge, with curiosity in one hand and opportunity in the other. That is where ${topic} begins.`,
+
+        "Direct":
+            `Good morning everyone. Today, I would like to speak about ${topic}, a topic that has an important place in our lives today.`
+
+    };
+
+
+    let introduction =
+        openings[opening] +
+        `\n\nToday, I am speaking to ${audience.toLowerCase()} about ${topic}. In particular, I want to focus on ${details}.`;
+
+
+    let body =
+        `\n\nFirst, let us understand why ${topic} matters. ` +
+        `It is not simply an idea to study; it can influence the way we think, work, communicate, and make decisions. ` +
+        `When we understand it clearly, we can use its opportunities more responsibly and confidently.` +
+
+        `\n\nAnother important point is practical impact. ` +
+        `${details.charAt(0).toUpperCase() + details.slice(1)}. ` +
+        `These points show that ${topic} is connected to real situations rather than being only a theory.` +
+
+        `\n\nAt the same time, we should also think critically. ` +
+        `Every opportunity can come with challenges. We need awareness, responsible choices, continuous learning, and a willingness to improve. ` +
+        `Instead of being afraid of change, we should prepare ourselves to take part in it wisely.`;
+
+
+    let conclusion =
+        `\n\nTo conclude, ${topic} is more than just a topic for a speech or a classroom discussion. ` +
+        `It is an opportunity to learn something useful and apply that knowledge in our own lives. ` +
+        `If we stay curious, responsible, and ready to learn, we can turn knowledge into meaningful action.` +
+
+        `\n\nThank you for listening.`;
+
+
+    /* TONE MODIFICATIONS */
+
+    if (tone === "Inspirational") {
+
+        conclusion =
+            `\n\nTo conclude, the future is not something we simply wait for — it is something we help create. ` +
+            `${topic} gives us a chance to learn, grow, and make a difference. ` +
+            `Let us choose curiosity over fear, action over hesitation, and progress over excuses.` +
+
+            `\n\nThank you, and keep believing in the power of your ideas.`;
+
+    }
+
+
+    if (tone === "Powerful") {
+
+        conclusion =
+            `\n\nThe message is simple: ${topic} matters, and our response matters even more. ` +
+            `We have the ability to learn, adapt, and lead. ` +
+            `So let us not just talk about change. Let us understand it, use it responsibly, and become part of the solution.` +
+
+            `\n\nThank you.`;
+
+    }
+
+
+    if (tone === "Friendly") {
+
+        introduction =
+            `Hi everyone! Today, let us have a simple conversation about ${topic}. ` +
+            `I want to share a few ideas about ${details}, and why this topic is worth our attention.`;
+
+    }
+
+
+    if (tone === "Simple") {
+
+        introduction =
+            `Good morning everyone. Today I am going to speak about ${topic}. ` +
+            `I will explain ${details} in a simple and easy-to-understand way.`;
+
+    }
+
+
+    /* SHORT VERSION */
+
+    if (modifier === "short") {
+
+        body =
+            `\n\n${details.charAt(0).toUpperCase() + details.slice(1)}. ` +
+            `${topic} is important because it affects our learning, decisions and future. ` +
+            `We should understand its benefits while also being aware of its challenges.`;
+
+        conclusion =
+            `\n\nTo conclude, learning about ${topic} helps us become more informed and prepared. Thank you.`;
+
+    }
+
+
+    /* POWERFUL VERSION */
+
+    if (modifier === "power") {
+
+        introduction =
+            `${openings[opening]}\n\n` +
+            `Let us be clear: ${topic} is not just another topic. ` +
+            `It deserves our attention because ${details}.`;
+
+        conclusion =
+            `\n\nRemember this: knowledge gives us awareness, but action gives knowledge a purpose. ` +
+            `${topic} challenges us to think bigger, act smarter, and prepare for the future.` +
+
+            `\n\nThank you.`;
+
+    }
+
+
+    let speech =
+        introduction +
+        body +
+        conclusion;
+
+
+    /* LIMIT WORD COUNT */
+
+    const limit = getWordLimit(duration);
+
+    const words = speech.split(/\s+/);
+
+    if (words.length > limit) {
+
+        speech =
+            words.slice(0, limit).join(" ") +
+            "…\n\nThank you.";
+
+    }
+
+
+    return speech;
+
+}
+
+
+/* ===============================
+   TYPING ANIMATION
+================================ */
+
+async function typeSpeech(element, text) {
+
+    element.innerHTML = "";
+
+    const cursor = document.createElement("span");
+
+    cursor.className = "cursor";
+
+    element.appendChild(cursor);
+
+
+    for (let i = 0; i < text.length; i++) {
+
+        cursor.before(
+            document.createTextNode(text[i])
+        );
+
+        if (i % 4 === 0) {
+
+            await new Promise(resolve =>
+                setTimeout(resolve, 7)
+            );
+
+        }
+
+    }
+
+    cursor.remove();
+
+}
+
+
+/* ===============================
+   GENERATE
+================================ */
+
+async function generateSpeech(modifier = "") {
+
+    const topic =
+        $("topic").value.trim();
+
+    const description =
+        $("description").value;
+
+    const audience =
+        $("audience").value;
+
+    const duration =
+        $("duration").value;
+
+    const language =
+        $("language").value;
+
+    const opening =
+        $("opening").value;
+
+
+    if (!topic) {
+
+        $("topic").focus();
+
+        $("status").textContent =
+            "Topic required";
+
+        return;
+
+    }
+
+
+    $("status").textContent =
+        "Generating...";
+
+    $("generate").disabled = true;
+
+
+    const speech =
+        createSpeech(
+            topic,
+            description,
+            audience,
+            duration,
+            selectedTone,
+            language,
+            opening,
+            modifier
+        );
+
+
+    currentSpeech = speech;
+
+    currentTitle = topic + " — Speech";
+
+
+    $("result").innerHTML = `
+
+        <div class="speech-title">
+            ${escapeHTML(topic)}
+        </div>
+
+        <div class="meta">
+
+            <span>
+                🎓 ${escapeHTML(audience)}
+            </span>
+
+            <span>
+                ⏱️ ${duration} min
+            </span>
+
+            <span>
+                🎭 ${escapeHTML(selectedTone)}
+            </span>
+
+            <span>
+                🌐 ${escapeHTML(language)}
+            </span>
+
+        </div>
+
+        <div class="speech-box" id="speechBox"></div>
+
+    `;
+
+
+    await typeSpeech(
+        $("speechBox"),
+        speech
+    );
+
+
+    $("actions").style.display =
+        "flex";
+
+
+    $("status").textContent =
+        "Generated ✓";
+
+    $("generate").disabled =
+        false;
+
+}
+
+
+/* ===============================
+   BUTTON EVENTS
+================================ */
+
+$("generate").addEventListener(
+    "click",
+    () => generateSpeech()
+);
+
+
+$("shortBtn").addEventListener(
+    "click",
+    () => generateSpeech("short")
+);
+
+
+$("powerBtn").addEventListener(
+    "click",
+    () => generateSpeech("power")
+);
+
+
+/* ===============================
+   COPY
+================================ */
+
+$("copyBtn").addEventListener(
+    "click",
+    async () => {
+
+        try {
+
+            await navigator.clipboard.writeText(
+                currentSpeech
+            );
+
+            $("copyBtn").textContent =
+                "✅ Copied!";
+
+            setTimeout(() => {
+
+                $("copyBtn").textContent =
+                    "📋 Copy";
+
+            }, 1500);
+
+        } catch {
+
+            alert("Copy failed. Please select the speech and copy it manually.");
+
+        }
+
+    }
+);
+
+
+/* ===============================
+   DOWNLOAD
+================================ */
+
+$("downloadBtn").addEventListener(
+    "click",
+    () => {
+
+        const content =
+            currentTitle +
+            "\n\n" +
+            currentSpeech;
+
+
+        const blob =
+            new Blob(
+                [content],
+                { type: "text/plain" }
+            );
+
+
+        const url =
+            URL.createObjectURL(blob);
+
+
+        const link =
+            document.createElement("a");
+
+
+        link.href = url;
+
+        link.download =
+            currentTitle
+                .replace(/[^a-z0-9]+/gi, "-")
+                .toLowerCase() +
+            ".txt";
+
+
+        link.click();
+
+
+        URL.revokeObjectURL(url);
+
+    }
+);
+
+
+/* ===============================
+   TEXT TO SPEECH
+================================ */
+
+$("speakBtn").addEventListener(
+    "click",
+    () => {
+
+        if (!currentSpeech) return;
+
+
+        speechSynthesis.cancel();
+
+
+        const utterance =
+            new SpeechSynthesisUtterance(
+                currentSpeech
+            );
+
+
+        utterance.rate = 0.95;
+
+        utterance.pitch = 1;
+
+
+        utterance.onstart = () => {
+
+            $("status").textContent =
+                "Speaking...";
+
+        };
+
+
+        utterance.onend = () => {
+
+            $("status").textContent =
+                "Ready";
+
+        };
+
+
+        speechSynthesis.speak(
+            utterance
+        );
+
+    }
+);
+
+
+/* ===============================
+   STOP SPEECH
+================================ */
+
+$("stopBtn").addEventListener(
+    "click",
+    () => {
+
+        speechSynthesis.cancel();
+
+        $("status").textContent =
+            "Ready";
+
+    }
+);
+
+
+/* ===============================
+   ENTER KEY
+================================ */
+
+$("topic").addEventListener(
+    "keydown",
+    event => {
+
+        if (event.key === "Enter") {
+
+            generateSpeech();
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
